@@ -224,6 +224,13 @@ select.input option:disabled{color:#7f93b8}
 .pl-no b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1d3f;font-size:13px;letter-spacing:0}
 .pl-rm{border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.12);color:#fecdd3;border-radius:10px;padding:5px 11px;font:700 12px Poppins,sans-serif;cursor:pointer}
 .pl-rm:hover{background:#e11d48;color:#fff}
+.pl-tag{margin-left:8px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:1px;background:rgba(251,113,133,.16);border:1px solid rgba(251,113,133,.45);color:#fecdd3}
+.pl.opt{border-style:dashed;background:rgba(3,13,36,.18)}
+.pl.opt .pl-tag{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45);color:#bae6fd}
+.pl.opt .pl-no b{background:linear-gradient(135deg,#7dd3fc,#38bdf8)}
+.pl.opt.filled{border-style:solid}
+.opt-div{display:flex;align-items:center;gap:12px;margin:22px 0 14px;font-size:13px;font-weight:700;color:#bae6fd;letter-spacing:1px}
+.opt-div::before,.opt-div::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.6),transparent)}
 .add-btn{width:100%;padding:14px;border-radius:16px;border:1.5px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.07);color:#fde68a;font:700 15px Poppins,sans-serif;letter-spacing:1px;cursor:pointer;transition:.2s}
 .add-btn:hover{background:rgba(251,191,36,.16);transform:translateY(-1px)}
 .add-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
@@ -430,21 +437,21 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
           <div class="t-ic g-fb a-spin"><span class="spinner"><img data-icon="football" alt="Football"></span><i class="shadow"></i></div>
           <div class="t-en">FOOTBALL</div>
           <div class="t-ml ml">ഫുട്ബോൾ മത്സരം</div>
-          <div class="t-note ml">ജില്ലാ ടീം രജിസ്ട്രേഷൻ · Team registration</div>
+          <div class="t-note ml">ജില്ലാ ടീം ഒന്നിച്ച് · 7 – 12 കളിക്കാർ</div>
           <div class="t-go">➜</div>
         </button>
         <button class="tile" type="button" data-go="CRICKET">
           <div class="t-ic g-cr a-swing"><span class="spinner"><img data-icon="cricket" alt="Cricket"></span><i class="shadow"></i></div>
           <div class="t-en">CRICKET</div>
           <div class="t-ml ml">ക്രിക്കറ്റ് മത്സരം</div>
-          <div class="t-note ml">ജില്ലാ ടീം രജിസ്ട്രേഷൻ · Team registration</div>
+          <div class="t-note ml">ജില്ലാ ടീം ഒന്നിച്ച് · 7 – 12 കളിക്കാർ</div>
           <div class="t-go">➜</div>
         </button>
         <button class="tile" type="button" data-go="BADMINTON">
           <div class="t-ic g-bd a-sway"><span class="spinner"><img data-icon="badminton" alt="Badminton"></span><i class="shadow"></i></div>
           <div class="t-en">BADMINTON</div>
           <div class="t-ml ml">ബാഡ്മിൻ്റൺ മത്സരം</div>
-          <div class="pills"><span class="pill">ABOVE 40</span><span class="pill">BELOW 40</span></div>
+          <div class="pills"><span class="pill">DOUBLES</span><span class="pill">ABOVE 40</span><span class="pill">BELOW 40</span></div>
           <div class="t-go">➜</div>
         </button>
       </div>
@@ -462,14 +469,14 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
         <div class="t-ic g-a40 a-sway"><span class="spinner"><img data-icon="badminton" alt=""></span><i class="shadow"></i><b class="badge40">40+</b></div>
         <div class="t-en">ABOVE 40</div>
         <div class="t-ml ml">40 വയസ്സും അതിന് മുകളിലും</div>
-        <div class="t-note ml">ഒരു ജില്ലയിൽ നിന്ന് ഒരാൾ മാത്രം · One player per district</div>
+        <div class="t-note ml">ഡബിൾസ് · ഒരു ജില്ലയിൽ നിന്ന് ഒരു ജോടി (2 പേർ)</div>
         <div class="t-go">➜</div>
       </button>
       <button class="tile" type="button" data-go="BAD_B40" style="animation-delay:.25s">
         <div class="t-ic g-b40 a-sway"><span class="spinner"><img data-icon="badminton" alt=""></span><i class="shadow"></i><b class="badge40">&lt;40</b></div>
         <div class="t-en">BELOW 40</div>
         <div class="t-ml ml">40 വയസ്സിന് താഴെ</div>
-        <div class="t-note ml">ഒരു ജില്ലയിൽ നിന്ന് ഒരാൾ മാത്രം · One player per district</div>
+        <div class="t-note ml">ഡബിൾസ് · ഒരു ജില്ലയിൽ നിന്ന് ഒരു ജോടി (2 പേർ)</div>
         <div class="t-go">➜</div>
       </button>
     </div>
@@ -632,7 +639,7 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
              HTML is hosted on your own website (GitHub Pages etc.).
    (Player limits per district, age limit etc. are set in Code.gs)
    ===================================================================== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzOyubBzd-0kpFrTLbTrGlvd9WDZdfPpmDxxgZ9n0i5eHcFy1YTQumeIZ6TdLWgu1ne/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzoLtXA9IrZtSNlcNJpWQNf_AjhFCxqdpDaX59Id4hhM9uAgvHaNV0DDw8tHvezbZl4/exec';
 const EVENT = {
   name: 'സ്പോർട്സ്',            // shown after KATF in the header
   ml:   'സംസ്ഥാന കമ്മിറ്റി',
@@ -666,8 +673,8 @@ const itemLabel = k => ({'FOOTBALL':'FOOTBALL','CRICKET':'CRICKET','BADMINTON|AB
 
 /* State from the server (defaults used until it arrives) */
 let STATE = {
-  open: true, oneTeamPerDistrict: false, ageLimit: 40, ageRef: '',
-  limits: {FOOTBALL: {min: 1, max: 0, perDistrict: {}}, CRICKET: {min: 1, max: 0, perDistrict: {}}},
+  open: true, oneTeamPerDistrict: true, ageLimit: 40, ageRef: '',
+  limits: {FOOTBALL: {min: 7, max: 12, perDistrict: {}}, CRICKET: {min: 7, max: 12, perDistrict: {}}},
   taken: {}
 };
 
@@ -818,11 +825,13 @@ function ageOn(dob, ref){ let a = ref.getFullYear() - dob.getFullYear(); if (ref
 /* ================= REGISTRATION FORM ================= */
 let CUR = null, CUR_KEY = '', PL = [], uidSeq = 0;   // PL: [{uid, cert:{data,mime,name,size}|null, certId, certUrl}]
 
+/* Football / Cricket: max slots (12) shown at once, first `min` (7) compulsory. Badminton doubles: 2 compulsory. */
 function limitFor(district){
-  if (!CUR || !CUR.team) return {min: 1, max: 1};
-  const L = STATE.limits[CUR.item] || {min: 1, max: 0, perDistrict: {}};
+  if (!CUR || !CUR.team) return {min: 2, max: 2};
+  const L = STATE.limits[CUR.item] || {min: 7, max: 12, perDistrict: {}};
   const pd = (L.perDistrict || {})[district];
-  return {min: Math.max(1, +L.min || 1), max: pd != null && pd !== '' ? +pd : (+L.max || 0)};
+  const max = pd != null && pd !== '' ? +pd : (+L.max || 12);
+  return {min: Math.min(max, Math.max(1, +L.min || 7)), max: max};
 }
 function takenList(){ return (STATE.taken[slotKey(CUR.item, CUR.cat)] || []); }
 function restricted(){ return !CUR.team || STATE.oneTeamPerDistrict; }
@@ -844,24 +853,25 @@ function openForm(key){
   document.querySelectorAll('#regForm .field').forEach(f => f.classList.remove('invalid'));
   $('district').value = '';
   fillDistricts();
+  const L0 = limitFor('');
   $('fRule').innerHTML = CUR.team
-    ? 'ഓരോ കളിക്കാരൻ്റെയും പേര്, സ്കൂൾ, PEN നമ്പർ നൽകുക. PEN നമ്പർ ഇല്ലാത്തവർ HM / പ്രിൻസിപ്പലിൻ്റെ സാക്ഷ്യപത്രം അപ്‌ലോഡ് ചെയ്യണം.'
-    : 'ഒരു ജില്ലയിൽ നിന്ന് ഈ വിഭാഗത്തിൽ <b>ഒരാളെ മാത്രമേ</b> രജിസ്റ്റർ ചെയ്യാൻ കഴിയൂ. ' + (CUR.above ? 'ജന്മതീയതി പ്രകാരം 40 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടായിരിക്കണം.' : 'ജന്മതീയതി പ്രകാരം 40 വയസ്സിൽ താഴെ ആയിരിക്കണം.');
-  $('plTitle').textContent = CUR.team ? 'PLAYERS / കളിക്കാർ' : 'PLAYER DETAILS / കളിക്കാരൻ്റെ വിവരങ്ങൾ';
+    ? 'ജില്ലയുടെ മുഴുവൻ ടീമിനെയും ഒന്നിച്ച് രജിസ്റ്റർ ചെയ്യുക. <b>Player 1 – ' + L0.min + ' നിർബന്ധം</b>, ' + (L0.max > L0.min ? (L0.min + 1) + ' – ' + L0.max + ' ഓപ്ഷണൽ. ' : '') +
+      'PEN നമ്പർ ഇല്ലാത്തവർ HM / പ്രിൻസിപ്പലിൻ്റെ സാക്ഷ്യപത്രം അപ്‌ലോഡ് ചെയ്യണം.' + (STATE.oneTeamPerDistrict ? ' ഒരു ജില്ലയ്ക്ക് ഒരു ടീം മാത്രം.' : '')
+    : '<b>ഡബിൾസ്</b> — ഒരു ജില്ലയിൽ നിന്ന് ഈ വിഭാഗത്തിൽ <b>ഒരു ജോടി (Player 1, Player 2)</b> മാത്രം. രണ്ടുപേരുടെയും വിവരങ്ങൾ ഒന്നിച്ച് നൽകുക. ' +
+      (CUR.above ? 'രണ്ടുപേർക്കും ജന്മതീയതി പ്രകാരം 40 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടായിരിക്കണം.' : 'രണ്ടുപേർക്കും ജന്മതീയതി പ്രകാരം 40 വയസ്സിൽ താഴെ ആയിരിക്കണം.');
+  $('plTitle').textContent = CUR.team ? 'TEAM PLAYERS / ടീം അംഗങ്ങൾ' : 'DOUBLES PAIR / ഡബിൾസ് ജോടി';
   $('players').innerHTML = '';
-  $('addBtn').classList.toggle('hidden', !CUR.team);
-  $('counter').classList.toggle('hidden', !CUR.team);
-  addPlayer(true);
-  updateCounter();
+  $('addBtn').classList.add('hidden');
+  renderSlots();
   showView('form');
-  loadState().then(() => { if (CUR_KEY === key) { fillDistricts(); updateCounter(); } });
+  loadState().then(() => { if (CUR_KEY === key) { fillDistricts(); renderSlots(); } });
 }
 
 function playerHTML(p, n){
   const u = p.uid;
-  return '<div class="pl" data-uid="' + u + '">' +
-    '<div class="pl-head"><span class="pl-no"><b>' + n + '</b>' + (CUR.team ? 'PLAYER' : 'PLAYER') + '</span>' +
-      (CUR.team ? '<button type="button" class="pl-rm" data-rm="' + u + '">✕ REMOVE</button>' : '') + '</div>' +
+  return (p.opt && p.firstOpt ? '<div class="opt-div"><span>OPTIONAL PLAYERS · <span class="ml">ആവശ്യമെങ്കിൽ മാത്രം</span></span></div>' : '') +
+    '<div class="pl' + (p.opt ? ' opt' : '') + '" data-uid="' + u + '">' +
+    '<div class="pl-head"><span class="pl-no"><b>' + n + '</b>PLAYER ' + n + '<span class="pl-tag">' + (p.opt ? 'OPTIONAL' : 'COMPULSORY') + '</span></span></div>' +
     '<div class="grid2">' +
       '<div class="field f-name"><label class="lb">PLAYER NAME <span class="req">*</span> <small>(CAPITAL)</small></label>' +
         '<input class="input up p-name" data-clean="name" type="text" placeholder="ENTER NAME" maxlength="60" autocapitalize="characters" spellcheck="false">' +
@@ -886,38 +896,47 @@ function playerHTML(p, n){
   '</div>';
 }
 
-function addPlayer(first){
-  const lim = limitFor($('district').value);
-  if (!first && lim.max && PL.length >= lim.max) { toast('Maximum ' + lim.max + ' players allowed for this district.'); return; }
-  const p = {uid: 'p' + (++uidSeq), cert: null, certId: '', certUrl: ''};
-  PL.push(p);
-  $('players').insertAdjacentHTML('beforeend', playerHTML(p, PL.length));
-  const el = $('players').lastElementChild;
-  const pick = el.querySelector('.p-pick'); if (pick) pick.max = toISO(new Date());
+/* Show all player slots at once (keeps anything already typed) */
+function renderSlots(){
+  if (!CUR) return;
+  const lim = limitFor($('district').value), box = $('players');
+  // remove extra slots from the end (only if a district has a smaller limit)
+  while (PL.length > lim.max) { const p = PL.pop(), el = box.querySelector('.pl[data-uid="' + p.uid + '"]'); if (el) { const prev = el.previousElementSibling; el.remove(); if (prev && prev.classList.contains('opt-div')) prev.remove(); } }
+  for (let n = PL.length + 1; n <= lim.max; n++) {
+    const p = {uid: 'p' + (++uidSeq), cert: null, certId: '', certUrl: '', opt: n > lim.min, firstOpt: n === lim.min + 1};
+    PL.push(p);
+    box.insertAdjacentHTML('beforeend', playerHTML(p, n));
+    const pick = box.lastElementChild.querySelector('.p-pick'); if (pick) pick.max = toISO(new Date());
+  }
+  // compulsory / optional labels follow the current minimum
+  box.querySelectorAll('.opt-div').forEach(d => d.remove());
+  [...box.querySelectorAll('.pl')].forEach((el, i) => {
+    const opt = i >= lim.min; el.classList.toggle('opt', opt);
+    el.querySelector('.pl-tag').textContent = opt ? 'OPTIONAL' : 'COMPULSORY';
+    el.querySelectorAll('.lb .req').forEach(r => r.style.visibility = opt ? 'hidden' : '');
+    if (opt && i === lim.min) el.insertAdjacentHTML('beforebegin', '<div class="opt-div"><span>OPTIONAL PLAYERS ' + (lim.min + 1) + ' – ' + lim.max + ' · <span class="ml">ആവശ്യമെങ്കിൽ മാത്രം</span></span></div>');
+  });
   updateCounter();
-  if (!first) { el.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => el.querySelector('.p-name').focus({preventScroll:true}), 400); }
 }
-function removePlayer(uid){
-  if (PL.length <= 1) { toast('At least one player is required.'); return; }
-  const el = document.querySelector('.pl[data-uid="' + uid + '"]'); if (!el) return;
-  PL = PL.filter(p => p.uid !== uid);
-  el.classList.add('out');
-  setTimeout(() => { el.remove(); renumber(); }, 280);
+function isBlank(card){
+  const v = sel => { const e = card.querySelector(sel); return e ? e.value.trim() : ''; };
+  return !v('.p-name') && !v('.p-school') && !v('.p-pen') && !v('.p-dob') && !card.querySelector('.p-nopen').checked && !P_OF(card).cert;
 }
-function renumber(){ document.querySelectorAll('#players .pl').forEach((el, i) => el.querySelector('.pl-no b').textContent = i + 1); updateCounter(); }
 function updateCounter(){
   if (!CUR) return;
-  const lim = limitFor($('district').value), n = PL.length;
-  $('counter').textContent = 'PLAYERS: ' + n + (lim.max ? ' / ' + lim.max : '');
-  $('addBtn').disabled = !!(lim.max && n >= lim.max);
-  $('limitHint').textContent = !CUR.team ? '' : (lim.max ? 'ഈ ജില്ലയ്ക്ക് പരമാവധി ' + lim.max + ' കളിക്കാർ' : 'കളിക്കാരുടെ എണ്ണത്തിന് ഇപ്പോൾ പരിധിയില്ല · Unlimited for now');
+  const lim = limitFor($('district').value), cards = [...document.querySelectorAll('#players .pl')];
+  const filled = cards.filter(c => !isBlank(c)).length;
+  cards.forEach(c => c.classList.toggle('filled', !isBlank(c)));
+  $('counter').classList.remove('hidden');
+  $('counter').textContent = CUR.team ? 'FILLED: ' + filled + ' / ' + lim.max + '  ·  MIN ' + lim.min : 'PLAYERS: ' + filled + ' / 2';
+  $('limitHint').textContent = CUR.team ? 'Player 1 – ' + lim.min + ' നിർബന്ധം · ' + (lim.max > lim.min ? (lim.min + 1) + ' – ' + lim.max + ' ഓപ്ഷണൽ' : '') : '';
 }
-$('addBtn').addEventListener('click', () => addPlayer(false));
-$('district').addEventListener('change', updateCounter);
+$('district').addEventListener('change', renderSlots);
+$('players').addEventListener('input', () => { clearTimeout(updateCounter._t); updateCounter._t = setTimeout(updateCounter, 150); });
+$('players').addEventListener('change', () => setTimeout(updateCounter, 50));
 
 /* player card events */
 const P_OF = el => PL.find(p => p.uid === el.closest('.pl').dataset.uid);
-$('players').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) removePlayer(b.dataset.rm); });
 $('players').addEventListener('change', async e => {
   const t = e.target, card = t.closest('.pl'); if (!card) return;
   if (t.classList.contains('p-nopen')) {
@@ -1006,7 +1025,8 @@ function validateForm(){
   const lim = limitFor(dist);
   const cards = [...document.querySelectorAll('#players .pl')];
   const pens = {};
-  cards.forEach(card => {
+  cards.forEach((card, idx) => {
+    if (idx >= lim.min && isBlank(card)) { card.querySelectorAll('.field').forEach(f => f.classList.remove('invalid')); return; }   // empty optional slot
     const name = card.querySelector('.p-name'), school = card.querySelector('.p-school'), pen = card.querySelector('.p-pen'), nopen = card.querySelector('.p-nopen').checked;
     runClean(name); runClean(school); runClean(pen);
     name.value = name.value.trim(); school.value = school.value.trim();
@@ -1025,8 +1045,7 @@ function validateForm(){
       if (!mark(fp, ok)) bad(fp);
     }
   });
-  if (CUR.team && lim.max && cards.length > lim.max) { toast('Maximum ' + lim.max + ' players allowed for ' + dist + '. Please remove ' + (cards.length - lim.max) + '.'); bad($('addBtn')); }
-  if (CUR.team && cards.length < lim.min) { toast('Minimum ' + lim.min + ' players required.'); bad($('addBtn')); }
+
   runClean($('mname')); runClean($('mphone')); $('mname').value = $('mname').value.trim();
   if (!mark($('f-mname'), NAME_RE.test($('mname').value))) bad($('f-mname'));
   if (!mark($('f-mphone'), MOB_RE.test($('mphone').value))) bad($('f-mphone'));
@@ -1049,7 +1068,8 @@ $('regForm').addEventListener('submit', async e => {
       const r = await gs('checkSlot', CUR.item, CUR.cat, dist);
       if (r && r.taken) throw new Error('SLOT_TAKEN');
     }
-    const cards = [...document.querySelectorAll('#players .pl')];
+    const lim = limitFor(dist);
+    const cards = [...document.querySelectorAll('#players .pl')].filter((c, i) => i < lim.min || !isBlank(c));
     const players = cards.map(card => {
       const p = P_OF(card), nopen = card.querySelector('.p-nopen').checked, dob = card.querySelector('.p-dob');
       return {ref: p, name: card.querySelector('.p-name').value, school: card.querySelector('.p-school').value,
