@@ -224,6 +224,17 @@ select.input option:disabled{color:#7f93b8}
 .pl-no b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1d3f;font-size:13px;letter-spacing:0}
 .pl-rm{border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.12);color:#fecdd3;border-radius:10px;padding:5px 11px;font:700 12px Poppins,sans-serif;cursor:pointer}
 .pl-rm:hover{background:#e11d48;color:#fff}
+.exist{margin-bottom:16px;border:1px solid rgba(52,211,153,.45);border-radius:18px;background:rgba(16,185,129,.08);padding:14px 16px;animation:plIn .4s both}
+.exist .ex-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;color:#a7f3d0;margin-bottom:6px}
+.exist .ex-h b{padding:3px 10px;border-radius:999px;background:rgba(52,211,153,.2);border:1px solid rgba(52,211,153,.5);font-size:12px;letter-spacing:1px}
+.exist .ex-n{font-size:13px;color:#d1fae5;line-height:1.6;margin-bottom:10px}
+.exist ol{list-style:none;display:grid;gap:6px}
+.exist li{display:flex;gap:10px;align-items:center;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.exist li i{font-style:normal;width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(52,211,153,.3);color:#ecfdf5}
+.exist li span{flex:1;min-width:0}
+.exist li small{color:var(--muted);display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exist.full{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}
+.exist.loading{color:var(--muted);font-size:13px}
 .pl-tag{margin-left:8px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:1px;background:rgba(251,113,133,.16);border:1px solid rgba(251,113,133,.45);color:#fecdd3}
 .pl.opt{border-style:dashed;background:rgba(3,13,36,.18)}
 .pl.opt .pl-tag{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45);color:#bae6fd}
@@ -505,13 +516,14 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
           <div class="sec-title" style="margin:0"><span class="dot"></span><span id="plTitle">PLAYERS</span></div>
           <span class="counter" id="counter"></span>
         </div>
+        <div id="existBox" class="exist hidden"></div>
         <div id="players"></div>
         <button type="button" class="add-btn" id="addBtn">＋ ADD PLAYER <span class="ml">/ കളിക്കാരനെ ചേർക്കുക</span></button>
         <div class="hint ml" id="limitHint" style="text-align:center"></div>
       </div>
 
       <div class="card">
-        <div class="sec-title"><span class="dot"></span>TEAM MANAGER <span class="ml" style="font-weight:600">/ ടീം മാനേജർ</span></div>
+        <div class="sec-title"><span class="dot"></span><span id="mgrTitle">TEAM MANAGER <span class="ml" style="font-weight:600">/ ടീം മാനേജർ</span></span></div>
         <div class="grid2">
           <div class="field" id="f-mname">
             <label class="lb" for="mname">MANAGER NAME <span class="req">*</span> <small>(CAPITAL)</small></label>
@@ -520,8 +532,9 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
             <div class="errmsg">Please enter the manager's name in English capital letters.</div>
           </div>
           <div class="field" id="f-mphone">
-            <label class="lb" for="mphone">MANAGER PHONE <span class="req">*</span></label>
+            <label class="lb" for="mphone" id="mphoneLb">MANAGER PHONE <span class="req">*</span></label>
             <input id="mphone" class="input ph" data-clean="phone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" maxlength="16">
+            <div class="hint ml hidden" id="mphoneHint"></div>
             <div class="errmsg" id="mphoneErr">Please enter a valid 10 digit mobile number.</div>
           </div>
         </div>
@@ -639,7 +652,7 @@ footer .by img{height:22px;width:auto;border-radius:4px;background:#fff;padding:
              HTML is hosted on your own website (GitHub Pages etc.).
    (Player limits per district, age limit etc. are set in Code.gs)
    ===================================================================== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzoLtXA9IrZtSNlcNJpWQNf_AjhFCxqdpDaX59Id4hhM9uAgvHaNV0DDw8tHvezbZl4/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby8Wt09QqyjkG6gCCN81KqIqik4Kia485RNnh042q8njuapTmbkFLYEYiG44yhZbtia/exec';
 const EVENT = {
   name: 'സ്പോർട്സ്',            // shown after KATF in the header
   ml:   'സംസ്ഥാന കമ്മിറ്റി',
@@ -836,11 +849,23 @@ function limitFor(district){
 function takenList(){ return (STATE.taken[slotKey(CUR.item, CUR.cat)] || []); }
 function restricted(){ return !CUR.team || STATE.oneTeamPerDistrict; }
 
+const teamMode = () => CUR && CUR.team && STATE.oneTeamPerDistrict;
+function teamCount(d){ return ((STATE.teamCounts || {})[CUR.item] || {})[d] || 0; }
 function fillDistricts(){
-  const sel = $('district'), cur = sel.value, tk = restricted() ? takenList() : [];
-  sel.innerHTML = '<option value="">— SELECT DISTRICT —</option>' + DISTRICTS.map(d =>
-    '<option value="' + d + '"' + (tk.indexOf(d) !== -1 ? ' disabled' : '') + '>' + d + (tk.indexOf(d) !== -1 ? '  ✓ ALREADY REGISTERED' : '') + '</option>').join('');
-  if (cur && tk.indexOf(cur) === -1) sel.value = cur;
+  const sel = $('district'), cur = sel.value;
+  let blocked = [];
+  const opts = DISTRICTS.map(d => {
+    let note = '', off = false;
+    if (teamMode()) {
+      const c = teamCount(d), mx = limitFor(d).max;
+      if (c >= mx) { off = true; note = '  ✓ FULL (' + c + ' / ' + mx + ')'; }
+      else if (c) note = '  · ' + c + ' REGISTERED — ADD MORE';
+    } else if (restricted() && takenList().indexOf(d) !== -1) { off = true; note = '  ✓ ALREADY REGISTERED'; }
+    if (off) blocked.push(d);
+    return '<option value="' + d + '"' + (off ? ' disabled' : '') + '>' + d + note + '</option>';
+  });
+  sel.innerHTML = '<option value="">— SELECT DISTRICT —</option>' + opts.join('');
+  if (cur && blocked.indexOf(cur) === -1) sel.value = cur;
 }
 
 function openForm(key){
@@ -862,7 +887,7 @@ function openForm(key){
   $('plTitle').textContent = CUR.team ? 'TEAM PLAYERS / ടീം അംഗങ്ങൾ' : 'DOUBLES PAIR / ഡബിൾസ് ജോടി';
   $('players').innerHTML = '';
   $('addBtn').classList.add('hidden');
-  renderSlots();
+  setAdd(null, true);
   showView('form');
   loadState().then(() => { if (CUR_KEY === key) { fillDistricts(); renderSlots(); } });
 }
@@ -896,16 +921,63 @@ function playerHTML(p, n){
   '</div>';
 }
 
+/* ---------- Add more players to a team that is already registered ---------- */
+let ADD = null;          // {regId, count, max, players, managerName, managerPhoneMasked}
+function slotInfo(){
+  const lim = limitFor($('district').value);
+  if (ADD) return {min: 1, max: Math.max(0, lim.max - ADD.count), off: ADD.count};
+  return {min: lim.min, max: lim.max, off: 0};
+}
+function setAdd(a, force){
+  const changed = force || JSON.stringify(a && [a.regId, a.count]) !== JSON.stringify(ADD && [ADD.regId, ADD.count]);
+  ADD = a;
+  const box = $('existBox');
+  if (a) {
+    const left = Math.max(0, limitFor($('district').value).max - a.count);
+    box.className = 'exist' + (left ? '' : ' full');
+    box.innerHTML = '<div class="ex-h"><span>✓ ' + esc($('district').value) + ' — ALREADY REGISTERED</span><b>' + esc(a.regId) + ' · ' + a.count + ' / ' + (a.count + left) + '</b></div>' +
+      '<div class="ex-n ml">' + (left
+        ? 'ഈ ജില്ലയുടെ ടീമിൽ ഇതിനകം <b>' + a.count + ' പേർ</b> ഉണ്ട്. <b>' + left + ' പേരെ കൂടി</b> ചേർക്കാം. താഴെ പുതിയ കളിക്കാരുടെ വിവരങ്ങൾ നൽകി, ടീം മാനേജറുടെ രജിസ്റ്റർ ചെയ്ത ഫോൺ നമ്പർ നൽകി സബ്മിറ്റ് ചെയ്യുക.'
+        : 'ഈ ജില്ലയുടെ ടീം പൂർണ്ണമാണ് (' + a.count + ' പേർ). ഇനി ചേർക്കാൻ കഴിയില്ല.') + '</div>' +
+      '<ol>' + a.players.map(p => '<li><i>' + p.no + '</i><span><b>' + esc(p.name) + '</b><small>' + esc(p.school) + ' · ' + (p.pen ? 'PEN ' + esc(p.pen) : 'CERTIFICATE') + '</small></span></li>').join('') + '</ol>';
+    box.classList.remove('hidden');
+  } else box.className = 'exist hidden';
+  // manager section: in add mode only the registered phone is asked (for verification)
+  $('f-mname').classList.toggle('hidden', !!a);
+  $('mgrTitle').innerHTML = a ? 'VERIFY TEAM MANAGER <span class="ml" style="font-weight:600">/ ടീം മാനേജർ സ്ഥിരീകരണം</span>' : 'TEAM MANAGER <span class="ml" style="font-weight:600">/ ടീം മാനേജർ</span>';
+  $('mphoneLb').innerHTML = a ? 'REGISTERED MANAGER PHONE <span class="req">*</span>' : 'MANAGER PHONE <span class="req">*</span>';
+  $('mphoneHint').classList.toggle('hidden', !a);
+  if (a) $('mphoneHint').innerHTML = 'ആദ്യ രജിസ്ട്രേഷനിൽ നൽകിയ നമ്പർ (' + esc(a.managerPhoneMasked) + ') നൽകുക · Manager: ' + esc(a.managerName);
+  $('submitBtn').querySelector('.lbl').textContent = a ? 'ADD PLAYERS TO TEAM' : 'SUBMIT REGISTRATION';
+  $('submitBtn').classList.toggle('hidden', !!a && !slotInfo().max);
+  if (changed) { PL = []; $('players').innerHTML = ''; }
+  renderSlots();
+}
+let distSeq = 0;
+async function onDistrict(){
+  const d = $('district').value, seq = ++distSeq;
+  if (!teamMode() || !d || !HAS_API) { setAdd(null); return; }
+  if (!teamCount(d)) { setAdd(null); }
+  const box = $('existBox');
+  if (teamCount(d)) { box.className = 'exist loading'; box.textContent = 'Loading registered players…'; }
+  try {
+    const t = await gs('getTeam', CUR.item, d);
+    if (seq !== distSeq) return;
+    ((STATE.teamCounts = STATE.teamCounts || {})[CUR.item] = STATE.teamCounts[CUR.item] || {})[d] = (t && t.count) || 0;
+    setAdd(t && t.ok && t.count ? t : null);
+  } catch (e) { if (seq === distSeq) { setAdd(null); toast('Could not check this district: ' + errText(e)); } }
+}
+
 /* Show all player slots at once (keeps anything already typed) */
 function renderSlots(){
   if (!CUR) return;
-  const lim = limitFor($('district').value), box = $('players');
+  const lim = slotInfo(), box = $('players');
   // remove extra slots from the end (only if a district has a smaller limit)
   while (PL.length > lim.max) { const p = PL.pop(), el = box.querySelector('.pl[data-uid="' + p.uid + '"]'); if (el) { const prev = el.previousElementSibling; el.remove(); if (prev && prev.classList.contains('opt-div')) prev.remove(); } }
   for (let n = PL.length + 1; n <= lim.max; n++) {
-    const p = {uid: 'p' + (++uidSeq), cert: null, certId: '', certUrl: '', opt: n > lim.min, firstOpt: n === lim.min + 1};
+    const p = {uid: 'p' + (++uidSeq), cert: null, certId: '', certUrl: '', opt: n > lim.min, firstOpt: false};
     PL.push(p);
-    box.insertAdjacentHTML('beforeend', playerHTML(p, n));
+    box.insertAdjacentHTML('beforeend', playerHTML(p, lim.off + n));
     const pick = box.lastElementChild.querySelector('.p-pick'); if (pick) pick.max = toISO(new Date());
   }
   // compulsory / optional labels follow the current minimum
@@ -914,7 +986,7 @@ function renderSlots(){
     const opt = i >= lim.min; el.classList.toggle('opt', opt);
     el.querySelector('.pl-tag').textContent = opt ? 'OPTIONAL' : 'COMPULSORY';
     el.querySelectorAll('.lb .req').forEach(r => r.style.visibility = opt ? 'hidden' : '');
-    if (opt && i === lim.min) el.insertAdjacentHTML('beforebegin', '<div class="opt-div"><span>OPTIONAL PLAYERS ' + (lim.min + 1) + ' – ' + lim.max + ' · <span class="ml">ആവശ്യമെങ്കിൽ മാത്രം</span></span></div>');
+    if (opt && i === lim.min) el.insertAdjacentHTML('beforebegin', '<div class="opt-div"><span>OPTIONAL PLAYERS ' + (lim.off + lim.min + 1) + ' – ' + (lim.off + lim.max) + ' · <span class="ml">ആവശ്യമെങ്കിൽ മാത്രം</span></span></div>');
   });
   updateCounter();
 }
@@ -924,14 +996,19 @@ function isBlank(card){
 }
 function updateCounter(){
   if (!CUR) return;
-  const lim = limitFor($('district').value), cards = [...document.querySelectorAll('#players .pl')];
+  const lim = slotInfo(), cards = [...document.querySelectorAll('#players .pl')];
   const filled = cards.filter(c => !isBlank(c)).length;
   cards.forEach(c => c.classList.toggle('filled', !isBlank(c)));
   $('counter').classList.remove('hidden');
+  if (ADD) {
+    $('counter').textContent = 'REGISTERED: ' + lim.off + '  ·  NEW: ' + filled + '  ·  TOTAL: ' + (lim.off + filled) + ' / ' + (lim.off + lim.max);
+    $('limitHint').textContent = lim.max ? 'പുതിയ കളിക്കാരൻ ' + (lim.off + 1) + ' നിർബന്ധം · ബാക്കി ഓപ്ഷണൽ' : '';
+    return;
+  }
   $('counter').textContent = CUR.team ? 'FILLED: ' + filled + ' / ' + lim.max + '  ·  MIN ' + lim.min : 'PLAYERS: ' + filled + ' / 2';
   $('limitHint').textContent = CUR.team ? 'Player 1 – ' + lim.min + ' നിർബന്ധം · ' + (lim.max > lim.min ? (lim.min + 1) + ' – ' + lim.max + ' ഓപ്ഷണൽ' : '') : '';
 }
-$('district').addEventListener('change', renderSlots);
+$('district').addEventListener('change', () => { renderSlots(); onDistrict(); });
 $('players').addEventListener('input', () => { clearTimeout(updateCounter._t); updateCounter._t = setTimeout(updateCounter, 150); });
 $('players').addEventListener('change', () => setTimeout(updateCounter, 50));
 
@@ -1022,9 +1099,10 @@ function validateForm(){
   let first = null; const bad = el => { if (!first) first = el; };
   const dist = $('district').value;
   if (!mark($('f-district'), !!dist)) bad($('f-district'));
-  const lim = limitFor(dist);
+  const lim = slotInfo();
   const cards = [...document.querySelectorAll('#players .pl')];
   const pens = {};
+  if (ADD) (ADD.players || []).forEach(p => { if (p.pen) pens[p.pen] = 1; });   // PENs already in the team
   cards.forEach((card, idx) => {
     if (idx >= lim.min && isBlank(card)) { card.querySelectorAll('.field').forEach(f => f.classList.remove('invalid')); return; }   // empty optional slot
     const name = card.querySelector('.p-name'), school = card.querySelector('.p-school'), pen = card.querySelector('.p-pen'), nopen = card.querySelector('.p-nopen').checked;
@@ -1040,14 +1118,15 @@ function validateForm(){
       let ok = PEN_RE.test(pen.value);
       const fp = card.querySelector('.f-pen'), em = fp.querySelector('.errmsg');
       em.textContent = 'Enter the PEN number (letters / digits, 4–12), or tick the box below.';
-      if (ok && pens[pen.value]) { ok = false; em.textContent = 'This PEN number is already entered for another player.'; }
+      if (ok && pens[pen.value]) { ok = false; em.textContent = 'This PEN number is already entered for another player of this team.'; }
       if (ok) pens[pen.value] = 1;
       if (!mark(fp, ok)) bad(fp);
     }
   });
 
   runClean($('mname')); runClean($('mphone')); $('mname').value = $('mname').value.trim();
-  if (!mark($('f-mname'), NAME_RE.test($('mname').value))) bad($('f-mname'));
+  if (!ADD && !mark($('f-mname'), NAME_RE.test($('mname').value))) bad($('f-mname'));
+  if (ADD && !slotInfo().max) { toast('ഈ ടീം പൂർണ്ണമാണ് · Team is full.'); bad($('existBox')); }
   if (!mark($('f-mphone'), MOB_RE.test($('mphone').value))) bad($('f-mphone'));
   return first;
 }
@@ -1064,11 +1143,11 @@ $('regForm').addEventListener('submit', async e => {
   const btn = $('submitBtn'), dist = $('district').value;
   setLoading(btn, true, 'CHECKING...');
   try {
-    if (restricted()) {
+    if (restricted() && !ADD) {
       const r = await gs('checkSlot', CUR.item, CUR.cat, dist);
       if (r && r.taken) throw new Error('SLOT_TAKEN');
     }
-    const lim = limitFor(dist);
+    const lim = slotInfo();
     const cards = [...document.querySelectorAll('#players .pl')].filter((c, i) => i < lim.min || !isBlank(c));
     const players = cards.map(card => {
       const p = P_OF(card), nopen = card.querySelector('.p-nopen').checked, dob = card.querySelector('.p-dob');
@@ -1089,17 +1168,29 @@ $('regForm').addEventListener('submit', async e => {
       managerName: $('mname').value, managerPhone: $('mphone').value,
       players: players.map(x => ({name: x.name, school: x.school, pen: x.pen, dob: x.dob, certId: x.nopen ? x.ref.certId : ''}))
     };
-    const res = await gs('submitRegistration', payload);
+    const res = await gs(ADD ? 'addPlayers' : 'submitRegistration', payload);
     if (!res || !res.ok) throw new Error((res && res.message) || 'Submission failed');
     const k = slotKey(CUR.item, CUR.cat); (STATE.taken[k] = STATE.taken[k] || []).push(dist);
+    if (CUR.team) { const tc = ((STATE.teamCounts = STATE.teamCounts || {})[CUR.item] = STATE.teamCounts[CUR.item] || {}); tc[dist] = ADD ? res.total : players.length; }
     $('sReg').textContent = res.regId;
-    $('sMeta').innerHTML = esc(CUR.name) + '<br>' + esc(dist) + ' · ' + players.length + ' player' + (players.length > 1 ? 's' : '') +
-      '<br>Manager: ' + esc(payload.managerName) + ' · ' + esc(payload.managerPhone);
+    $('sMeta').innerHTML = ADD
+      ? esc(CUR.name) + '<br>' + esc(dist) + ' · <b>' + res.added + ' new player' + (res.added > 1 ? 's' : '') + ' added</b><br>Team total: ' + res.total + ' / ' + res.max
+      : esc(CUR.name) + '<br>' + esc(dist) + ' · ' + players.length + ' player' + (players.length > 1 ? 's' : '') +
+        '<br>Manager: ' + esc(payload.managerName) + ' · ' + esc(payload.managerPhone);
     $('overlay').classList.add('show');
     confetti();
   } catch (err) {
     const m = errText(err);
-    if (/SLOT_TAKEN/.test(m)) {
+    if (/SLOT_TAKEN/.test(m) && teamMode()) {      // team already there → switch to "add players" mode
+      ((STATE.teamCounts = STATE.teamCounts || {})[CUR.item] = STATE.teamCounts[CUR.item] || {})[dist] = 1;
+      await onDistrict(); fillDistricts();
+      $('existBox').scrollIntoView({behavior:'smooth', block:'center'});
+      toast(dist + ': ടീം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. പുതിയ കളിക്കാരെ ചേർക്കാം.');
+    } else if (/PHONE_MISMATCH/.test(m)) {
+      mark($('f-mphone'), false); $('mphoneErr').textContent = 'ടീം മാനേജറുടെ രജിസ്റ്റർ ചെയ്ത നമ്പർ ശരിയല്ല · Phone does not match.';
+      $('f-mphone').scrollIntoView({behavior:'smooth', block:'center'}); toast(m.replace(/^[A-Z_]+:\s*/, ''));
+      setTimeout(() => $('mphoneErr').textContent = 'Please enter a valid 10 digit mobile number.', 6000);
+    } else if (/SLOT_TAKEN/.test(m)) {
       const k = slotKey(CUR.item, CUR.cat); (STATE.taken[k] = STATE.taken[k] || []).push(dist);
       fillDistricts(); $('district').value = ''; mark($('f-district'), false);
       $('districtErr').textContent = dist + ' — ഈ ജില്ലയിൽ നിന്ന് ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് · Already registered.';
@@ -1108,7 +1199,7 @@ $('regForm').addEventListener('submit', async e => {
     } else if (/REG_CLOSED/.test(m)) { STATE.open = false; applyOpen(); showView('dash'); toast('Registration is closed.'); }
     else toast(m.replace(/^[A-Z_]+:\s*/, ''));
   } finally {
-    setLoading(btn, false, 'SUBMIT REGISTRATION');
+    setLoading(btn, false, ADD ? 'ADD PLAYERS TO TEAM' : 'SUBMIT REGISTRATION');
     setTimeout(() => $('districtErr').textContent = 'Please select your district.', 6000);
   }
 });
